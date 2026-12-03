@@ -9,3 +9,6 @@ POST    /direct-debit-reference                                                 
 POST    /direct-debits/future-working-days                                                              uk.gov.hmrc.nationaldirectdebit.controllers.DirectDebitController.getWorkingDaysOffset()
 POST    /chris                                                                                          uk.gov.hmrc.nationaldirectdebit.controllers.DirectDebitController.submitToChris()
 GET     /direct-debits/:directDebitReference/payment-plans/:paymentPlanReference/advance-notice-details uk.gov.hmrc.nationaldirectdebit.controllers.DirectDebitController.isAdvanceNoticePresent(directDebitReference: String, paymentPlanReference: String)
+
+
+POST    /journey                                                                                        uk.gov.hmrc.nationaldirectdebit.controllers.PrePopulateDataController.prepopulate()

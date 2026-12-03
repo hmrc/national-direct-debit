@@ -18,17 +18,28 @@ package uk.gov.hmrc.nationaldirectdebit.config
 
 import play.api.{Configuration, Environment}
 import uk.gov.hmrc.nationaldirectdebit.services.chrisUtils.SchemaLoader
+import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 
+import java.util.concurrent.TimeUnit
 import javax.inject.{Inject, Singleton}
 import javax.xml.validation.Schema
+import scala.concurrent.duration.FiniteDuration
 
 @Singleton
-class AppConfig @Inject() (val config: Configuration, val environment: Environment):
+class AppConfig @Inject() (val config: Configuration, val environment: Environment, servicesConfig: ServicesConfig):
 
   val appName: String = config.get[String]("appName")
 
   private val schemaNames: Seq[String] =
     config.get[Seq[String]]("microservice.xsd.schemaNames")
+
+  private def configFiniteDuration(key: String): FiniteDuration = {
+    val duration = servicesConfig.getDuration(key)
+    if (duration.isFinite) FiniteDuration(duration.toNanos, TimeUnit.NANOSECONDS)
+    else sys.error(s"Duration ${duration.toString} for key $key was not finite")
+  }
+
+  val RepopulateTtl: FiniteDuration = configFiniteDuration("journey.repoTtl")
 
   val schema: Schema = SchemaLoader.loadSchemas(schemaNames, environment)
 
