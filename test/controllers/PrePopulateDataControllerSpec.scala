@@ -20,11 +20,11 @@ import base.SpecBase
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.Materializer
 import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
+import org.mockito.Mockito.{verify, when}
 import org.scalatest.matchers.should.Matchers.{should, shouldBe}
 import org.scalatestplus.mockito.MockitoSugar.mock
 import play.api.Configuration
-import play.api.http.Status.OK
+import play.api.http.Status.{BAD_REQUEST, OK}
 import play.api.libs.json.Json
 import play.api.test.Helpers.status
 import uk.gov.hmrc.nationaldirectdebit.controllers.PrePopulateDataController
@@ -43,13 +43,48 @@ class PrePopulateDataControllerSpec extends SpecBase {
 
   "PrePopulateDataController" - {
 
-    "return OK and when the endpoint is called" in new Setup {
+    "return OK when the endpoint is called" in new Setup {
       when(config.getString("urls.prepopulateDataUrl")).thenReturn("http://example.com/next-url")
       when(prepopulatedJourneyRepo.upsert(any())).thenReturn(Future.successful(()))
 
-      val result = controller.prepopulate()(fakeRequestWithJsonBody(Json.toJson(prepopulateNddsRequest)))
+      val result = controller.prepopulate()(
+        fakeRequestWithJsonBody(
+          Json.parse("""
+          {
+            "paymentPlanType": "singlePaymentPlan",
+            "directDebitSource": "sa",
+            "paymentReference": "1234567890",
+            "amountInPence": 1000,
+            "credId": "credId123"
+          }
+        """)
+        )
+      )
+
+      verify(prepopulatedJourneyRepo).upsert(prepopulateNddsRequest)
 
       status(result) shouldBe OK
+
+    }
+    "return bad request when the endpoint is called and the amount in pence is a decimel" in new Setup {
+      when(config.getString("urls.prepopulateDataUrl")).thenReturn("http://example.com/next-url")
+      when(prepopulatedJourneyRepo.upsert(any())).thenReturn(Future.successful(()))
+
+      val result = controller.prepopulate()(
+        fakeRequestWithJsonBody(
+          Json.parse("""
+          {
+            "paymentPlanType": "singlePaymentPlan",
+            "directDebitSource": "sa",
+            "paymentReference": "1234567890",
+            "amountInPence": 1000.5,
+            "credId": "credId123"
+          }
+        """)
+        )
+      )
+
+      status(result) shouldBe BAD_REQUEST
 
     }
   }

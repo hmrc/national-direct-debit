@@ -29,5 +29,5 @@ final case class PrepopulateNddsRequest(
 )
 
 object PrepopulateNddsRequest {
-  implicit val format: OFormat[PrepopulateNddsRequest] = Json.format[PrepopulateNddsRequest]
+  given OFormat[PrepopulateNddsRequest] = Json.format[PrepopulateNddsRequest]
 }

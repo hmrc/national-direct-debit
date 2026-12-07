@@ -37,8 +37,8 @@ final class PrepopulatedJourneyRepo @Inject() (
     extends Repo[CredId, PrepopulateNddsRequest](
       collectionName = "PrepopulateNdds",
       mongoComponent = mongoComponent,
-      indexes        = PrepopulatedJourneyRepo.indexes(config.RepopulateTtl.toSeconds),
-      extraCodecs    = Codecs.playFormatCodecsBuilder(PrepopulateNddsRequest.format).build,
+      indexes        = PrepopulatedJourneyRepo.indexes(config.repopulateTtl.toSeconds),
+      extraCodecs    = Codecs.playFormatCodecsBuilder(PrepopulateNddsRequest.given_OFormat_PrepopulateNddsRequest).build,
       replaceIndexes = true
     ) {}
 
@@ -54,8 +54,8 @@ object PrepopulatedJourneyRepo {
 
   def indexes(cacheTtlInSeconds: Long): Seq[IndexModel] = Seq(
     IndexModel(
-      keys         = Indexes.ascending("lastUpdated"),
-      indexOptions = IndexOptions().expireAfter(cacheTtlInSeconds, TimeUnit.SECONDS).name("lastUpdatedIdx")
+      keys         = Indexes.ascending("CredId"),
+      indexOptions = IndexOptions().expireAfter(cacheTtlInSeconds, TimeUnit.SECONDS).name("CredIdIndex")
     )
   )
 }

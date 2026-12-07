@@ -16,31 +16,38 @@
 
 package uk.gov.hmrc.nationaldirectdebit.controllers
 
-import com.google.inject.Inject
+import com.google.inject.{Inject, Singleton}
 import play.api.Logging
-import play.api.libs.json.Json
-import play.api.mvc.ControllerComponents
+import play.api.libs.json.{JsValue, Json}
+import play.api.mvc.{Action, ControllerComponents}
 import uk.gov.hmrc.nationaldirectdebit.actions.AuthAction
 import uk.gov.hmrc.nationaldirectdebit.models.requests.PrepopulateNddsRequest
 import uk.gov.hmrc.nationaldirectdebit.repository.PrepopulatedJourneyRepo
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 
-import scala.concurrent.Future
+import scala.concurrent.ExecutionContext
 
-class PrePopulateDataController @Inject() (authorise: AuthAction, repo: PrepopulatedJourneyRepo, config: ServicesConfig, val cc: ControllerComponents)
+@Singleton
+class PrePopulateDataController @Inject() (authorise: AuthAction,
+                                           repo: PrepopulatedJourneyRepo,
+                                           config: ServicesConfig,
+                                           val cc: ControllerComponents
+                                          )(implicit ec: ExecutionContext)
     extends BackendController(cc)
     with Logging {
 
-  def prepopulate() =
+  val prepopulate: Action[JsValue] =
     authorise(parse.json).async { implicit request =>
       withJsonBody[PrepopulateNddsRequest] { p =>
-        repo
-          .upsert(
-            PrepopulateNddsRequest(p.paymentPlanType, p.directDebitSource, p.paymentReference, p.amountInPence, p.credId)
-          )
 
-        Future.successful(Ok(Json.obj("nextUrl" -> config.getString("urls.prepopulateDataUrl"))))
+        val response = Json.obj("nextUrl" -> config.getString("urls.prepopulateDataUrl"))
+
+        repo
+          .upsert(p)
+          .map { _ =>
+            Ok(response)
+          }
 
       }
     }
