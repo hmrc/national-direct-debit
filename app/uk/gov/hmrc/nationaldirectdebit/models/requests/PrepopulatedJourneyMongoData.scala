@@ -16,17 +16,20 @@
 
 package uk.gov.hmrc.nationaldirectdebit.models.requests
 
-import play.api.libs.json.{Json, OFormat}
+import play.api.libs.json.{Format, Json, OFormat}
+import uk.gov.hmrc.mongo.play.json.formats.MongoJavatimeFormats
 import uk.gov.hmrc.nationaldirectdebit.models.responses.CredId
 
 import java.time.Instant
 
 final case class PrepopulatedJourneyMongoData(
-  prepopulateNddsRequest: PrepopulateNddsRequest,
+  prepopulateNddsRequest: PrepopulatedJourneyData,
   credId: CredId,
   createdAt: Instant = Instant.now
 )
 
 object PrepopulatedJourneyMongoData {
+  given instantFormat: Format[Instant] = MongoJavatimeFormats.instantFormat
+
   given OFormat[PrepopulatedJourneyMongoData] = Json.format[PrepopulatedJourneyMongoData]
 }

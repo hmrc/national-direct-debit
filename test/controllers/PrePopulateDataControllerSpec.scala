@@ -16,6 +16,7 @@
 
 package controllers
 
+import actions.UnauthorisedAuthAction
 import base.SpecBase
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.Materializer
@@ -25,12 +26,13 @@ import org.mockito.Mockito.{verify, when}
 import org.scalatest.matchers.should.Matchers.{should, shouldBe}
 import org.scalatestplus.mockito.MockitoSugar.mock
 import play.api.Configuration
-import play.api.http.Status.{BAD_REQUEST, OK}
+import play.api.http.Status.{BAD_REQUEST, OK, UNAUTHORIZED}
 import play.api.libs.json.Json
 import play.api.test.Helpers.status
+import uk.gov.hmrc.nationaldirectdebit.actions.AuthAction
 import uk.gov.hmrc.nationaldirectdebit.controllers.PrePopulateDataController
 import uk.gov.hmrc.nationaldirectdebit.models.requests.chris.{DirectDebitSource, PaymentPlanType}
-import uk.gov.hmrc.nationaldirectdebit.models.requests.{PrepopulateNddsRequest, PrepopulatedJourneyMongoData}
+import uk.gov.hmrc.nationaldirectdebit.models.requests.{PrepopulatedJourneyData, PrepopulatedJourneyMongoData}
 import uk.gov.hmrc.nationaldirectdebit.repository.PrepopulatedJourneyRepo
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 
@@ -87,6 +89,30 @@ class PrePopulateDataControllerSpec extends SpecBase {
       status(result) shouldBe BAD_REQUEST
 
     }
+
+    "return UNAUTHORIZED when user is not logged in" in {
+      val prepopulatedJourneyRepo = mock[PrepopulatedJourneyRepo]
+      val config = mock[ServicesConfig]
+      when(config.getString("urls.prepopulateDataUrl")).thenReturn("http://example.com/next-url")
+
+      val unauthorisedAuthAction: AuthAction = new UnauthorisedAuthAction
+      val controller = new PrePopulateDataController(unauthorisedAuthAction, prepopulatedJourneyRepo, config, cc)
+
+      val result = controller.prepopulate()(
+        fakeRequestWithJsonBody(
+          Json.parse(
+            """{
+           "paymentPlanType":"singlePaymentPlan",
+           "directDebitSource":"sa",
+           "paymentReference":"1234567890",
+           "amountInPence":1000 }"""
+          )
+        )
+      )
+
+      status(result) shouldBe UNAUTHORIZED
+    }
+
   }
 
   class Setup {
@@ -95,7 +121,7 @@ class PrePopulateDataControllerSpec extends SpecBase {
     val config = mock[ServicesConfig]
     val controller = new PrePopulateDataController(fakeAuthAction, prepopulatedJourneyRepo, config, cc)
 
-    val prepopulateNddsRequest = PrepopulateNddsRequest(
+    val prepopulateNddsRequest = PrepopulatedJourneyData(
       paymentPlanType   = PaymentPlanType.SinglePayment,
       directDebitSource = DirectDebitSource.SA,
       paymentReference  = "1234567890",

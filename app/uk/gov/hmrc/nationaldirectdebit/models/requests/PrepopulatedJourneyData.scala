@@ -19,13 +19,13 @@ package uk.gov.hmrc.nationaldirectdebit.models.requests
 import play.api.libs.json.{Json, OFormat}
 import uk.gov.hmrc.nationaldirectdebit.models.requests.chris.{DirectDebitSource, PaymentPlanType}
 
-final case class PrepopulateNddsRequest(
+final case class PrepopulatedJourneyData(
   paymentPlanType: PaymentPlanType,
   directDebitSource: DirectDebitSource,
   paymentReference: String,
   amountInPence: Long
 )
 
-object PrepopulateNddsRequest {
-  given OFormat[PrepopulateNddsRequest] = Json.format[PrepopulateNddsRequest]
+object PrepopulatedJourneyData {
+  given OFormat[PrepopulatedJourneyData] = Json.format[PrepopulatedJourneyData]
 }
