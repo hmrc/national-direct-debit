@@ -18,14 +18,12 @@ package uk.gov.hmrc.nationaldirectdebit.models.requests
 
 import play.api.libs.json.{Json, OFormat}
 import uk.gov.hmrc.nationaldirectdebit.models.requests.chris.{DirectDebitSource, PaymentPlanType}
-import uk.gov.hmrc.nationaldirectdebit.models.responses.CredId
 
 final case class PrepopulateNddsRequest(
   paymentPlanType: PaymentPlanType,
   directDebitSource: DirectDebitSource,
   paymentReference: String,
-  amountInPence: Long,
-  credId: CredId
+  amountInPence: Long
 )
 
 object PrepopulateNddsRequest {

@@ -21,7 +21,8 @@ import play.api.Logging
 import play.api.libs.json.{JsValue, Json}
 import play.api.mvc.{Action, ControllerComponents}
 import uk.gov.hmrc.nationaldirectdebit.actions.AuthAction
-import uk.gov.hmrc.nationaldirectdebit.models.requests.PrepopulateNddsRequest
+import uk.gov.hmrc.nationaldirectdebit.models.requests.{PrepopulateNddsRequest, PrepopulatedJourneyMongoData}
+import uk.gov.hmrc.nationaldirectdebit.models.responses.CredId
 import uk.gov.hmrc.nationaldirectdebit.repository.PrepopulatedJourneyRepo
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
@@ -37,14 +38,14 @@ class PrePopulateDataController @Inject() (authorise: AuthAction,
     extends BackendController(cc)
     with Logging {
 
+  private val response = Json.obj("nextUrl" -> config.getString("urls.prepopulateDataUrl"))
+
   val prepopulate: Action[JsValue] =
     authorise(parse.json).async { implicit request =>
       withJsonBody[PrepopulateNddsRequest] { p =>
 
-        val response = Json.obj("nextUrl" -> config.getString("urls.prepopulateDataUrl"))
-
         repo
-          .upsert(p)
+          .upsert(PrepopulatedJourneyMongoData(p, CredId(request.credId)))
           .map { _ =>
             Ok(response)
           }

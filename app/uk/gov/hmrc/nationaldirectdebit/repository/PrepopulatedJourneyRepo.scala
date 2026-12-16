@@ -20,13 +20,14 @@ import org.mongodb.scala.model.{IndexModel, IndexOptions, Indexes}
 import uk.gov.hmrc.mongo.MongoComponent
 import uk.gov.hmrc.mongo.play.json.Codecs
 import uk.gov.hmrc.nationaldirectdebit.config.AppConfig
-import uk.gov.hmrc.nationaldirectdebit.models.requests.PrepopulateNddsRequest
+import uk.gov.hmrc.nationaldirectdebit.models.requests.PrepopulatedJourneyMongoData
 import uk.gov.hmrc.nationaldirectdebit.models.responses.CredId
 import uk.gov.hmrc.nationaldirectdebit.repository.Repo.{Id, IdExtractor}
 
 import java.util.concurrent.TimeUnit
 import javax.inject.{Inject, Singleton}
 import uk.gov.hmrc.nationaldirectdebit.repository.PrepopulatedJourneyRepo.{id, idExtractor}
+
 import scala.concurrent.ExecutionContext
 
 @Singleton
@@ -34,11 +35,11 @@ final class PrepopulatedJourneyRepo @Inject() (
   mongoComponent: MongoComponent,
   config: AppConfig
 )(using ec: ExecutionContext)
-    extends Repo[CredId, PrepopulateNddsRequest](
+    extends Repo[CredId, PrepopulatedJourneyMongoData](
       collectionName = "PrepopulateNdds",
       mongoComponent = mongoComponent,
-      indexes        = PrepopulatedJourneyRepo.indexes(config.repopulateTtl.toSeconds),
-      extraCodecs    = Codecs.playFormatCodecsBuilder(PrepopulateNddsRequest.given_OFormat_PrepopulateNddsRequest).build,
+      indexes        = PrepopulatedJourneyRepo.indexes(config.prepopulateTtl.toSeconds),
+      extraCodecs    = Codecs.playFormatCodecsBuilder(PrepopulatedJourneyMongoData.given_OFormat_PrepopulatedJourneyMongoData).build,
       replaceIndexes = true
     ) {}
 
@@ -48,14 +49,18 @@ object PrepopulatedJourneyRepo {
     override def value(i: CredId): String = i.value
   }
 
-  given idExtractor: IdExtractor[PrepopulateNddsRequest, CredId] = new IdExtractor[PrepopulateNddsRequest, CredId] {
-    override def id(j: PrepopulateNddsRequest): CredId = j.credId
+  given idExtractor: IdExtractor[PrepopulatedJourneyMongoData, CredId] = new IdExtractor[PrepopulatedJourneyMongoData, CredId] {
+    override def id(j: PrepopulatedJourneyMongoData): CredId = j.credId
   }
 
   def indexes(cacheTtlInSeconds: Long): Seq[IndexModel] = Seq(
     IndexModel(
-      keys         = Indexes.ascending("CredId"),
-      indexOptions = IndexOptions().expireAfter(cacheTtlInSeconds, TimeUnit.SECONDS).name("CredIdIndex")
+      keys         = Indexes.ascending("lastUpdated"),
+      indexOptions = IndexOptions().expireAfter(cacheTtlInSeconds, TimeUnit.SECONDS).name("lastUpdatedIdx")
+    ),
+    IndexModel(
+      keys         = Indexes.ascending("credId"),
+      indexOptions = IndexOptions().unique(true).name("credIdIdx")
     )
   )
 }

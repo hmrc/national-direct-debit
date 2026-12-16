@@ -39,7 +39,7 @@ class AppConfig @Inject() (val config: Configuration, val environment: Environme
     else sys.error(s"Duration ${duration.toString} for key $key was not finite")
   }
 
-  val repopulateTtl: FiniteDuration = configFiniteDuration("journey.repoTtl")
+  val prepopulateTtl: FiniteDuration = configFiniteDuration("prepop.repoTtl")
 
   val schema: Schema = SchemaLoader.loadSchemas(schemaNames, environment)
 

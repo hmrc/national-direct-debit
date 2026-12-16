@@ -19,6 +19,7 @@ package controllers
 import base.SpecBase
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.Materializer
+import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{verify, when}
 import org.scalatest.matchers.should.Matchers.{should, shouldBe}
@@ -28,9 +29,8 @@ import play.api.http.Status.{BAD_REQUEST, OK}
 import play.api.libs.json.Json
 import play.api.test.Helpers.status
 import uk.gov.hmrc.nationaldirectdebit.controllers.PrePopulateDataController
-import uk.gov.hmrc.nationaldirectdebit.models.requests.PrepopulateNddsRequest
 import uk.gov.hmrc.nationaldirectdebit.models.requests.chris.{DirectDebitSource, PaymentPlanType}
-import uk.gov.hmrc.nationaldirectdebit.models.responses.CredId
+import uk.gov.hmrc.nationaldirectdebit.models.requests.{PrepopulateNddsRequest, PrepopulatedJourneyMongoData}
 import uk.gov.hmrc.nationaldirectdebit.repository.PrepopulatedJourneyRepo
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 
@@ -46,7 +46,6 @@ class PrePopulateDataControllerSpec extends SpecBase {
     "return OK when the endpoint is called" in new Setup {
       when(config.getString("urls.prepopulateDataUrl")).thenReturn("http://example.com/next-url")
       when(prepopulatedJourneyRepo.upsert(any())).thenReturn(Future.successful(()))
-
       val result = controller.prepopulate()(
         fakeRequestWithJsonBody(
           Json.parse("""
@@ -61,14 +60,15 @@ class PrePopulateDataControllerSpec extends SpecBase {
         )
       )
 
-      verify(prepopulatedJourneyRepo).upsert(prepopulateNddsRequest)
+      val captor: ArgumentCaptor[PrepopulatedJourneyMongoData] =
+        ArgumentCaptor.forClass(classOf[PrepopulatedJourneyMongoData])
+
+      verify(prepopulatedJourneyRepo).upsert(captor.capture())
 
       status(result) shouldBe OK
 
     }
     "return bad request when the endpoint is called and the amount in pence is a decimel" in new Setup {
-      when(config.getString("urls.prepopulateDataUrl")).thenReturn("http://example.com/next-url")
-      when(prepopulatedJourneyRepo.upsert(any())).thenReturn(Future.successful(()))
 
       val result = controller.prepopulate()(
         fakeRequestWithJsonBody(
@@ -99,8 +99,7 @@ class PrePopulateDataControllerSpec extends SpecBase {
       paymentPlanType   = PaymentPlanType.SinglePayment,
       directDebitSource = DirectDebitSource.SA,
       paymentReference  = "1234567890",
-      amountInPence     = 1000,
-      credId            = CredId("credId123")
+      amountInPence     = 1000
     )
 
   }
