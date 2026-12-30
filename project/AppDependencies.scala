@@ -12,10 +12,10 @@ object AppDependencies {
   )
 
   val test: Seq[ModuleID] = Seq(
-    "uk.gov.hmrc"        %% "bootstrap-test-play-30"    % bootstrapVersion % Test,
-    "uk.gov.hmrc.mongo"  %% "hmrc-mongo-test-play-30"   % hmrcMongoVersion % Test,
-    "org.mockito"        %% "mockito-scala-scalatest"   % "2.2.4" % Test
-  )
+    "uk.gov.hmrc"        %% "bootstrap-test-play-30"    % bootstrapVersion,
+    "uk.gov.hmrc.mongo"  %% "hmrc-mongo-test-play-30"   % hmrcMongoVersion,
+    "org.mockito"        %% "mockito-scala-scalatest"   % "2.2.5"
+  ).map(_ % Test)
 
   val it: Seq[Nothing] = Seq.empty
 }

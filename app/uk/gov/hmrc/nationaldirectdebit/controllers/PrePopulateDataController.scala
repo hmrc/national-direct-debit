@@ -19,7 +19,7 @@ package uk.gov.hmrc.nationaldirectdebit.controllers
 import com.google.inject.{Inject, Singleton}
 import play.api.Logging
 import play.api.libs.json.{JsValue, Json}
-import play.api.mvc.{Action, ControllerComponents}
+import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.nationaldirectdebit.actions.AuthAction
 import uk.gov.hmrc.nationaldirectdebit.models.requests.{PrepopulatedJourneyData, PrepopulatedJourneyMongoData}
 import uk.gov.hmrc.nationaldirectdebit.models.responses.CredId
@@ -27,13 +27,15 @@ import uk.gov.hmrc.nationaldirectdebit.repository.PrepopulatedJourneyRepo
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 
+import java.time.{Clock, Instant}
 import scala.concurrent.ExecutionContext
 
 @Singleton
 class PrePopulateDataController @Inject() (authorise: AuthAction,
                                            repo: PrepopulatedJourneyRepo,
                                            config: ServicesConfig,
-                                           val cc: ControllerComponents
+                                           val cc: ControllerComponents,
+                                           clock: Clock
                                           )(implicit ec: ExecutionContext)
     extends BackendController(cc)
     with Logging {
@@ -45,11 +47,26 @@ class PrePopulateDataController @Inject() (authorise: AuthAction,
       withJsonBody[PrepopulatedJourneyData] { p =>
 
         repo
-          .upsert(PrepopulatedJourneyMongoData(p, CredId(request.credId)))
+          .upsert(PrepopulatedJourneyMongoData(p, CredId(request.credId), Instant.now(clock)))
           .map { _ =>
             Ok(response)
           }
 
+      }
+    }
+
+  val get: Action[AnyContent] =
+    authorise.async { implicit request =>
+      repo.findById(CredId(request.credId)).map {
+        case Some(data) => Ok(Json.toJson(data.prepopulatedJourneyData))
+        case None       => NotFound
+      }
+    }
+
+  val delete: Action[AnyContent] =
+    authorise.async { implicit request =>
+      repo.delete(CredId(request.credId)).map { _ =>
+        Ok
       }
     }
 }

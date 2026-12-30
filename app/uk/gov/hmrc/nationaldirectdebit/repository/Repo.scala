@@ -63,6 +63,14 @@ abstract class Repo[ID, A: ClassTag](
       filter = Filters.eq("_id", id.value(i))
     )
     .headOption()
+
+  def delete(i: ID): Future[Unit] = collection
+    .deleteOne(
+      filter = Filters.eq("_id", id.value(i))
+    )
+    .toFuture()
+    .map(_ => ())
+
 }
 
 object Repo {
