@@ -23,9 +23,9 @@ import uk.gov.hmrc.nationaldirectdebit.models.responses.CredId
 import java.time.Instant
 
 final case class PrepopulatedJourneyMongoData(
-  prepopulateNddsRequest: PrepopulatedJourneyData,
+  prepopulatedJourneyData: PrepopulatedJourneyData,
   credId: CredId,
-  createdAt: Instant = Instant.now
+  createdAt: Instant
 )
 
 object PrepopulatedJourneyMongoData {

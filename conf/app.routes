@@ -12,3 +12,5 @@ GET     /direct-debits/:directDebitReference/payment-plans/:paymentPlanReference
 
 
 POST    /journey                                                                                        uk.gov.hmrc.nationaldirectdebit.controllers.PrePopulateDataController.prepopulate()
+GET     /journey                                                                                        uk.gov.hmrc.nationaldirectdebit.controllers.PrePopulateDataController.get()
+DELETE  /journey                                                                                        uk.gov.hmrc.nationaldirectdebit.controllers.PrePopulateDataController.delete

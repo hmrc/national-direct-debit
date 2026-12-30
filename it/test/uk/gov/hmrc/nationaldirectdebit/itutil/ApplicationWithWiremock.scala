@@ -24,10 +24,10 @@ import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.libs.ws.WSClient
 
 trait ApplicationWithWiremock
-  extends AnyWordSpec
-    with GuiceOneServerPerSuite
-    with BeforeAndAfterAll
-    with BeforeAndAfterEach:
+  extends AnyWordSpec,
+    GuiceOneServerPerSuite,
+    BeforeAndAfterAll,
+    BeforeAndAfterEach:
 
   lazy val wireMock = new WireMock
 
@@ -40,7 +40,7 @@ trait ApplicationWithWiremock
     )
   }
 
-  override lazy val app: Application = new GuiceApplicationBuilder()
+  override def fakeApplication(): Application = new GuiceApplicationBuilder()
     .configure(extraConfig)
     .build()
 
